@@ -33,6 +33,15 @@ header h1{margin:2px 0 0;font-size:clamp(22px,4vw,30px);line-height:1.2}
 .where.home{background:var(--sky2)}
 .part1{border:2px solid var(--sky);background:linear-gradient(180deg,#fff,var(--skySoft))}
 .p1miss{color:var(--warn);font-weight:600;font-size:15px;margin-top:6px}
+.cvtools{margin-top:16px}
+.cvtools h3{margin-bottom:4px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+.tool{display:flex;flex-direction:column;gap:6px;border:2px solid var(--sky);border-radius:12px;padding:14px;background:var(--skySoft);color:var(--ink);text-decoration:none}
+.tool:hover{background:#d6ebf8}
+.tool .tn{font-weight:800;color:var(--esp);font-size:16px}
+.tool .tu{font-size:13px;color:var(--sky2);font-weight:700;word-break:break-all}
+.tool .tstep{display:inline-block;align-self:flex-start;background:var(--esp);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+.toolnote{font-size:14px;color:var(--muted);margin-top:8px}
 .steps{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(59,42,34,.06)}
 .steps .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px}
 .steps button{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--esp);border-radius:999px;padding:6px 12px 6px 6px;font:600 14px var(--font);cursor:pointer;white-space:nowrap}
@@ -170,6 +179,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 16px 30p
       <label for="cv-new"><input type="radio" name="cv" id="cv-new" value="I am creating my first CV"> I don't have a CV yet</label>
       <label for="cv-old"><input type="radio" name="cv" id="cv-old" value="I am improving my CV"> I have a CV and want to improve it</label>
     </div>
+    <div class="tip" id="newCvNote" hidden>No CV yet? That's fine. In <b>Step 5</b> you will find two free websites to help you create your first CV.</div>
   </div>
 </section>
 
@@ -245,6 +255,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 16px 30p
     <h2>CV check and feedback</h2>
     <div class="todo" id="checkTodo"><b>What to do:</b> Look at your CV with your mentor. Tick each item that is already correct.</div>
     <div id="checklist"></div>
+    <div class="cvtools" id="cvTools"></div>
   </div>
   <div class="card">
     <h3>My mentor's feedback</h3>
@@ -347,6 +358,7 @@ function markSaved(msg){dirty=false;document.getElementById("hSave").classList.r
 function fmtD(d){if(!d)return"";const x=new Date(d+"T00:00");return isNaN(x)?"":x.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}
 function getP(o,p){return p.split(".").reduce((a,k)=>a==null?a:a[k],o);}
 function setP(o,p,v){const k=p.split(".");let a=o;for(let i=0;i<k.length-1;i++)a=a[k[i]];a[k[k.length-1]]=v;}
+const CV_TOOLS=[{url:"https://resume.io/resume-templates/ats",show:"resume.io/resume-templates/ats"},{url:"https://www.atsfriendly.com/",show:"www.atsfriendly.com"}];
 const isNew=()=>S.me.cv==="I am creating my first CV";
 const summary=()=>[S.sum.who,S.sum.bring,S.sum.want].filter(F).join(" ");
 function bulletText(b){if(!F(b.verb)&&!F(b.task)&&!F(b.result))return"";let t=[b.verb,b.task].filter(F).join(" ");if(F(b.result))t+=", "+b.result.trim();return t.trim()+".";}
@@ -393,6 +405,12 @@ function renderP1(){const m=[];if(!F(S.me.name))m.push("your name (Step 1)");if(
  document.getElementById("p1missing").innerHTML=m.length?`<div class="p1miss">Still empty: ${m.join(", ")}. You can still download, but your mentor can help more if you fill these in.</div>`:"";}
 function update(){renderP1();document.getElementById("sumPrev").textContent=summary();document.getElementById("bulPrev").textContent=bulletText(S.bul);
  document.getElementById("checklist").classList.toggle("guideMode",isNew());
+ document.getElementById("newCvNote").hidden=!isNew();
+ document.getElementById("cvTools").innerHTML=isNew()?`<h3>🛠️ Free websites to create your first CV</h3><p class="hint" style="margin:0">Use these after your meeting. Type in the information from Steps 1–4 and follow the checklist above.</p>
+ <div class="tools"><a class="tool" href="${CV_TOOLS[0].url}" target="_blank" rel="noopener"><span class="tstep">1 · Create</span><span class="tn">ATS-friendly CV templates</span><span>Choose a simple template and fill in your details.</span><span class="tu">${CV_TOOLS[0].show} ↗</span></a>
+ <a class="tool" href="${CV_TOOLS[1].url}" target="_blank" rel="noopener"><span class="tstep">2 · Check</span><span class="tn">ATS CV checker</span><span>Upload your finished CV and a job advert to see if computer systems can read it.</span><span class="tu">${CV_TOOLS[1].show} ↗</span></a></div>
+ <p class="toolnote">Tip: making your CV on resume.io is free, but the designed PDF download may ask you to pay. If it does, copy your CV into Word, keep it simple, and save it as a PDF named FirstName_LastName_CV.</p>`
+ :`<p class="toolnote">Want to check your CV? Upload it to the free <a href="${CV_TOOLS[1].url}" target="_blank" rel="noopener">ATS CV checker</a> to see if computer systems can read it.</p>`;
  document.getElementById("checkTodo").innerHTML=isNew()?"<b>What to do:</b> You don't have a CV yet, so read these 10 points with your mentor. Follow them when you write your first CV. Nothing to tick here.":"<b>What to do:</b> Look at your CV with your mentor. Tick each item that is already correct.";
  const d=stepDone();tabBtns.forEach((b,i)=>{b.classList.toggle("done",!!d[i]);b.querySelector("i").textContent=d[i]?"✓":i+1;});
  if(cur===secs.length-1)renderRecord();}
@@ -407,7 +425,7 @@ function renderRecord(){const m=missing(),btn=document.getElementById("pdfBtn");
  <div class="recH">Career goal</div><p><b>Job:</b> ${v(S.goal.job)} &nbsp; <b>Field:</b> ${v(S.goal.field)}</p><p><b>Why:</b> ${v(S.goal.why)}</p>
  <div class="recH">Professional summary (for my CV)</div><div class="recSum">${v(summary())}</div>
  <div class="recH">Experience and achievements</div>${ach.length?"<ul style='margin:4px 0;padding-left:20px'>"+ach.map(a=>`<li>${esc(a)}</li>`).join("")+"</ul>":'<p class="empty">—</p>'}<p><b>My CV bullet:</b> ${v(bul)}</p>
- ${isNew()?`<div class="recH">CV checklist to follow</div><p class="hint" style="margin:0">Follow these points when you write your first CV.</p><ol class="recGuide">${CHECK.map(c=>`<li>${esc(c[0])}</li>`).join("")}</ol>`
+ ${isNew()?`<div class="recH">CV checklist to follow</div><p class="hint" style="margin:0">Follow these points when you write your first CV.</p><ol class="recGuide">${CHECK.map(c=>`<li>${esc(c[0])}</li>`).join("")}</ol><p><b>Create your CV:</b> <a href="${CV_TOOLS[0].url}" target="_blank" rel="noopener">${CV_TOOLS[0].show}</a> &nbsp; <b>Check your CV:</b> <a href="${CV_TOOLS[1].url}" target="_blank" rel="noopener">${CV_TOOLS[1].show}</a></p>`
  :`<div class="recH">CV check</div><div class="recChecks">${CHECK.map((c,i)=>`<span class="${S.check[i]?"y":""}">${esc(c[0])}</span>`).join("")}</div>`}
  <div class="recH">Mentor feedback</div><div class="recCols"><div><b style="color:var(--ok)">Strengths</b><p>${v(S.fb.s1)}</p><p>${v(S.fb.s2)}</p></div><div><b style="color:var(--warn)">To improve</b><p>${v(S.fb.f1)}</p><p>${v(S.fb.f2)}</p></div></div>
  <div class="recH">Action plan</div>${acts.length?"<ol style='margin:4px 0;padding-left:22px'>"+acts.map(a=>`<li>${esc(a)}</li>`).join("")+"</ol>":'<p class="empty">—</p>'}<p><b>Finish by:</b> ${v(fmtD(S.by))}</p>
@@ -465,7 +483,7 @@ function buildHelp(id){const h=HELP[id],el=document.getElementById(id);if(!h||!e
  btn.onclick=()=>{p.hidden=!p.hidden;btn.setAttribute("aria-expanded",String(!p.hidden));};
  p.querySelectorAll(".hchip").forEach(c=>c.onclick=()=>insertText(el,c.dataset.t,c.classList.contains("rep")?"rep":c.classList.contains("frame")?"frame":"word"));}
 Object.keys(HELP).forEach(buildHelp);
-const ACTIONS=["Write my first CV using an ATS-friendly template","Remove my photo, date of birth and marital status","Write my professional summary at the top of my CV","Rewrite my bullets with action verbs and results","Add numbers to my achievements","Add my volunteering and college activities","Add a skills section that matches my career goal","Use one font (Arial or Calibri) and keep it to 1–2 pages","Change my email to a professional one","Save my CV as a PDF named FirstName_LastName_CV","Create a LinkedIn profile","Find 2 job adverts I would like in the future"];
+const ACTIONS=["Create my first CV on resume.io using an ATS-friendly template","Check my CV on atsfriendly.com","Write my first CV using an ATS-friendly template","Remove my photo, date of birth and marital status","Write my professional summary at the top of my CV","Rewrite my bullets with action verbs and results","Add numbers to my achievements","Add my volunteering and college activities","Add a skills section that matches my career goal","Use one font (Arial or Calibri) and keep it to 1–2 pages","Change my email to a professional one","Save my CV as a PDF named FirstName_LastName_CV","Create a LinkedIn profile","Find 2 job adverts I would like in the future"];
 ["f-act1","f-act2","f-act3"].forEach(id=>{HELP[id]={words:ACTIONS,replace:true,title:"Tap an action"};buildHelp(id);});
 HELP["f-mentor"]={tips:["Write your mentor's title and name, e.g. Ms Nazila Motahari or Mr Khalid Al Ali."]};buildHelp("f-mentor");
 HELP["b-task"]={tips:["Use one of your achievements above.","Add a number: how many people, days, or AED."],examples:["Organised + a college career day for 120 students + increasing attendance by 30%","Served + 40+ customers daily in a family shop + improving repeat visits"]};buildHelp("b-task");
@@ -504,12 +522,15 @@ function buildPDF(mode){const prep=mode==="prep";const W=595,H=842,M=46,CW=W-2*M
  H2("Career goal");field("Job:",S.goal.job);field("Field:",S.goal.field);field("Why:",S.goal.why);
  H2("Professional summary (for my CV)");{const ls=pwrap(F(summary())?summary():"—",10.2,"R",CW-26),bh=ls.length*14+12;need(bh+6);y-=6;R(M,y-bh,CW,bh,C.soft);R(M,y-bh,3.5,bh,C.sky);let yy=y-4;ls.forEach(ln=>{yy-=14;T(M+14,yy,ln,10.2,"R",F(summary())?C.ink:C.muted);});y-=bh;}
  H2("Experience and achievements");const ach=S.ach.filter(F);if(ach.length)list(ach,false);else field("","—");field("My CV bullet:",bulletText(S.bul));
+ if(prep&&isNew()){H2("Free websites to create my first CV");field("Create:",CV_TOOLS[0].show+"  (ATS-friendly templates)");field("Check:",CV_TOOLS[1].show+"  (ATS CV checker)");}
  if(prep){H2("Notes from my mentor meeting");const n=Math.max(6,Math.floor((y-M-60)/22));const bh=Math.min(n,12)*22+10;need(bh+8);y-=8;R(M,y-bh,CW,bh,C.white,C.line,0.8);
   for(let i=1;i<=Math.min(n,12);i++)R(M+12,y-i*22,CW-24,0.5,C.line);y-=bh;
   need(30);y-=22;T(M,y,"Bring this page to your meeting. Your mentor will check your CV and agree an action plan with you.",8.5,"I",C.muted);}
  else{
  if(isNew()){H2("CV checklist to follow");need(LH*7);y-=LH;T(M,y,"Follow these points when you write your first CV.",SZ,"I",C.muted);const half=Math.ceil(CHECK.length/2),top=y;
-  CHECK.forEach((c,i)=>{const col=i<half?0:1,row=col?i-half:i,yy=top-(row+1)*14.5,x=M+col*(CW/2);T(x+2,yy,(i+1)+".",SZ,"B",C.sky);T(x+18,yy,c[0],SZ,"R");});y=top-half*14.5;}
+  CHECK.forEach((c,i)=>{const col=i<half?0:1,row=col?i-half:i,yy=top-(row+1)*14.5,x=M+col*(CW/2);T(x+2,yy,(i+1)+".",SZ,"B",C.sky);T(x+18,yy,c[0],SZ,"R");});y=top-half*14.5;
+  need(LH*2);y-=LH+2;T(M,y,"Create your CV:",SZ,"B",C.esp);T(M+tw("Create your CV: ",SZ,"B"),y,CV_TOOLS[0].show,SZ,"R",C.sky);
+  const cx=M+CW/2;T(cx,y,"Check your CV:",SZ,"B",C.esp);T(cx+tw("Check your CV: ",SZ,"B"),y,CV_TOOLS[1].show,SZ,"R",C.sky);}
  else {H2("CV check");{const half=Math.ceil(CHECK.length/2);need(half*15+4);y-=4;const top=y;CHECK.forEach((c,i)=>{const col=i<half?0:1,row=col?i-half:i;const yy=top-(row+1)*15;const x=M+col*(CW/2);box(x,yy,!!S.check[i]);T(x+15,yy+1,c[0],SZ,"R",S.check[i]?C.ink:C.muted);});y=top-half*15;}}
  H2("Mentor feedback");{const cw2=(CW-20)/2;const colL=[S.fb.s1,S.fb.s2].filter(F),colR=[S.fb.f1,S.fb.f2].filter(F);
   const wl=(a)=>a.length?a.map(t=>pwrap(t,SZ,"R",cw2-14)):[["—"]];const A=wl(colL),B=wl(colR);const n=Math.max(A.flat().length,B.flat().length)+1;need(n*LH+4);
